@@ -35,15 +35,19 @@ class EvaluateSLOTests(unittest.TestCase):
         self.assertEqual(result.error_budget_remaining, 0.0)
 
     def test_rejects_invalid_request_counts(self):
-        with self.assertRaises(ValueError):
-            evaluate_slo(0, 0)
-        with self.assertRaises(ValueError):
-            evaluate_slo(10, 11)
-        with self.assertRaises(ValueError):
-            evaluate_slo(10, -1)
+        for total, failed in ((0, 0), (10, 11), (10, -1)):
+            with self.subTest(total=total, failed=failed):
+                with self.assertRaises(ValueError):
+                    evaluate_slo(total, failed)
+
+    def test_rejects_non_integer_request_counts(self):
+        for total, failed in ((10.5, 1), (10, 1.5), (True, 0)):
+            with self.subTest(total=total, failed=failed):
+                with self.assertRaises(ValueError):
+                    evaluate_slo(total, failed)
 
     def test_rejects_invalid_targets(self):
-        for target in (0, -1, 100.1):
+        for target in (0, -1, 100.1, float("nan"), float("inf"), True):
             with self.subTest(target=target):
                 with self.assertRaises(ValueError):
                     evaluate_slo(100, 1, target)
